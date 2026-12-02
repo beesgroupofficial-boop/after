@@ -35,6 +35,7 @@ function periodRange(month, period) {
   const m = parseInt(month.slice(5, 7), 10);
   if (period === "p1") return [`${month}-01`, `${month}-15`];
   const last = new Date(y, m, 0).getDate();
+  if (period === "all") return [`${month}-01`, `${month}-${String(last).padStart(2, "0")}`];
   return [`${month}-16`, `${month}-${String(last).padStart(2, "0")}`];
 }
 function shortDate(d) {
@@ -160,7 +161,7 @@ const primaryBtn = {
 function printAfterSlips(castSummary, month, period) {
   if (!castSummary.length) { alert("この期間のアフターデータはありません"); return; }
   const y = +month.slice(0, 4), m = +month.slice(5, 7), last = new Date(y, m, 0).getDate();
-  const label = y + "年" + m + "月 " + (period === "p1" ? "1〜15日" : "16〜" + last + "日");
+  const label = y + "年" + m + "月 " + (period === "p1" ? "1〜15日" : period === "all" ? "1〜" + last + "日（ひと月）" : "16〜" + last + "日");
   const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const list = [...castSummary].sort((a, b) => a.cast.localeCompare(b.cast, "ja"));
   const slip = c => {
@@ -437,7 +438,7 @@ function SummaryTab({ records, noSale, month, setMonth, isAdmin, onEdit, showToa
 
   const totalBack = periodData.reduce((a, r) => a + castsOf(r).reduce((s, c) => s + shareFor(r, c), 0), 0);
   const totalAmount = periodData.reduce((a, r) => a + (r.amount || 0), 0);
-  const periodLabel = period === "p1" ? "1〜15日" : "16〜末日";
+  const periodLabel = period === "p1" ? "1〜15日" : period === "all" ? "ひと月" : "16〜末日";
 
   // キャスト単位の削除：1人の明細は削除、折半の明細はそのキャストだけ外して再計算
   async function removeCastFrom(r, cast) {
@@ -465,7 +466,7 @@ function SummaryTab({ records, noSale, month, setMonth, isAdmin, onEdit, showToa
     <div>
       <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 14 }}>
         <input type="month" value={month} onChange={e => setMonth(e.target.value)} style={{ ...inp, width: "auto", fontSize: 15, padding: "9px 10px" }} />
-        {[["p1", "1〜15日"], ["p2", "16〜末日"]].map(([v, l]) => (
+        {[["p1", "1〜15日"], ["p2", "16〜末日"], ["all", "ひと月"]].map(([v, l]) => (
           <button key={v} style={{ ...pill(period === v), flex: 1 }} onClick={() => setPeriod(v)}>{l}</button>
         ))}
       </div>
