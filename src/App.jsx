@@ -410,6 +410,27 @@ function EditModal({ record, config, onClose, showToast }) {
 }
 
 // ───────── 集計タブ ─────────
+// 年・月を選んで指定する（Safariなどで type="month" が文字入力になるため）
+function MonthPicker({ value, onChange }) {
+  const y = parseInt(value.slice(0, 4), 10);
+  const m = parseInt(value.slice(5, 7), 10);
+  const nowY = new Date().getFullYear();
+  const years = [];
+  for (let i = Math.min(y, nowY - 3); i <= Math.max(y, nowY + 1); i++) years.push(i);
+  const sel = { ...inp, width: "auto", fontSize: 15, padding: "9px 8px", cursor: "pointer" };
+  const set = (yy, mm) => onChange(`${yy}-${String(mm).padStart(2, "0")}`);
+  return (
+    <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+      <select value={y} onChange={e => set(e.target.value, m)} style={sel} aria-label="年">
+        {years.map(v => <option key={v} value={v}>{v}年</option>)}
+      </select>
+      <select value={m} onChange={e => set(y, e.target.value)} style={sel} aria-label="月">
+        {Array.from({ length: 12 }, (_, i) => i + 1).map(v => <option key={v} value={v}>{v}月</option>)}
+      </select>
+    </div>
+  );
+}
+
 function SummaryTab({ records, noSale, month, setMonth, isAdmin, onEdit, showToast }) {
   const now = businessDate();
   const [period, setPeriod] = useState(periodKeyOf(now));
@@ -465,7 +486,7 @@ function SummaryTab({ records, noSale, month, setMonth, isAdmin, onEdit, showToa
   return (
     <div>
       <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 14 }}>
-        <input type="month" value={month} onChange={e => setMonth(e.target.value)} style={{ ...inp, width: "auto", fontSize: 15, padding: "9px 10px" }} />
+        <MonthPicker value={month} onChange={setMonth} />
         {[["p1", "1〜15日"], ["p2", "16〜末日"], ["all", "ひと月"]].map(([v, l]) => (
           <button key={v} style={{ ...pill(period === v), flex: 1 }} onClick={() => setPeriod(v)}>{l}</button>
         ))}
